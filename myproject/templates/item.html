@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h1 class="gradient-title">Страница элемента (re_path)</h1>
+    <p class="subtitle">
+        Маршрут с использованием <code>re_path</code> для букв и цифр: <strong>re_path(r'^item/(?P&lt;token&gt;[A-Za-z0-9]+)/$', ...)</strong>
+    </p>
+
+    <div style="background: rgba(192, 132, 252, 0.1); border: 1px solid #c084fc; padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem;">
+        <h2 style="color: #c084fc; margin-bottom: 0.5rem;">Токен элемента: {{ token }}</h2>
+        <p style="color: var(--text-muted);">Буквенно-цифровой параметр успешно проверен регулряным выражением и передан в представление!</p>
+    </div>
+
+    <a href="{% url 'home' %}" class="btn" style="background: transparent; border: 1px solid var(--accent); box-shadow: none;">
+        &larr; На главную
+    </a>
+</div>
+{% endblock %}

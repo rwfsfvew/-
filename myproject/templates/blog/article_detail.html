@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .article-container {
+        max-width: 840px;
+        margin: 0 auto;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #818cf8;
+        text-decoration: none;
+        font-weight: 500;
+        margin-bottom: 1.5rem;
+        transition: color 0.2s ease;
+    }
+
+    .back-link:hover {
+        color: #c084fc;
+    }
+
+    .article-header {
+        margin-bottom: 2rem;
+    }
+
+    .category-badge {
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        padding: 0.3rem 0.8rem;
+        border-radius: 6px;
+        background: rgba(99, 102, 241, 0.2);
+        color: #818cf8;
+        border: 1px solid rgba(99, 102, 241, 0.3);
+        display: inline-block;
+        margin-bottom: 1rem;
+    }
+
+    .article-title-large {
+        font-size: 2.2rem;
+        font-weight: 800;
+        line-height: 1.25;
+        margin-bottom: 1.25rem;
+        color: #f8fafc;
+    }
+
+    .article-info-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        color: #94a3b8;
+        font-size: 0.9rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .author-info {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    .btn-sm {
+        padding: 0.4rem 0.9rem;
+        font-size: 0.85rem;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        transition: all 0.2s ease;
+    }
+
+    .btn-edit {
+        background: rgba(234, 179, 8, 0.2);
+        border: 1px solid rgba(234, 179, 8, 0.4);
+        color: #fde047;
+    }
+    .btn-edit:hover {
+        background: rgba(234, 179, 8, 0.35);
+    }
+
+    .btn-delete {
+        background: rgba(239, 68, 68, 0.2);
+        border: 1px solid rgba(239, 68, 68, 0.4);
+        color: #fca5a5;
+    }
+    .btn-delete:hover {
+        background: rgba(239, 68, 68, 0.35);
+    }
+
+    .article-hero-img {
+        width: 100%;
+        max-height: 380px;
+        object-fit: cover;
+        border-radius: 12px;
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .article-body {
+        font-size: 1.05rem;
+        line-height: 1.8;
+        color: #cbd5e1;
+        margin-top: 1.5rem;
+        white-space: pre-wrap;
+    }
+
+    .like-section {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-top: 2.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .like-btn {
+        background: rgba(244, 63, 94, 0.15);
+        border: 1px solid rgba(244, 63, 94, 0.4);
+        color: #fda4af;
+        padding: 0.6rem 1.4rem;
+        border-radius: 20px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .like-btn.liked {
+        background: #f43f5e;
+        color: white;
+        box-shadow: 0 4px 14px rgba(244, 63, 94, 0.4);
+    }
+
+    .comments-section {
+        margin-top: 3rem;
+    }
+
+    .comments-header {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: #f8fafc;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .comment-card {
+        background: rgba(15, 23, 42, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+    }
+
+    .comment-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.85rem;
+        color: #94a3b8;
+        margin-bottom: 0.5rem;
+    }
+
+    .comment-author {
+        font-weight: 600;
+        color: #818cf8;
+    }
+
+    .comment-text {
+        color: #e2e8f0;
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+
+    .comment-form-card {
+        background: rgba(30, 41, 59, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-top: 2rem;
+    }
+</style>
+
+<div class="article-container">
+    <a href="{% url 'blog:article_list' %}" class="back-link">&larr; Блог тізіміне оралу</a>
+
+    <div class="card">
+        <div class="article-header">
+            {% if article.category %}
+                <span class="category-badge">{{ article.category.name }}</span>
+            {% endif %}
+            <h1 class="article-title-large">{{ article.title }}</h1>
+
+            <div class="article-info-bar">
+                <div class="author-info">
+                    <span>✍ Автор: <strong>{{ article.author.username }}</strong></span>
+                    <span>📅 Жарияланды: <strong>{{ article.created_at|date:"d.m.Y H:i" }}</strong></span>
+                </div>
+
+                {% if user == article.author or user.is_superuser %}
+                    <div class="action-buttons">
+                        <a href="{% url 'blog:article_edit' pk=article.pk %}" class="btn-sm btn-edit">
+                            ✏️ Өңдеу
+                        </a>
+                        <a href="{% url 'blog:article_delete' pk=article.pk %}" class="btn-sm btn-delete">
+                            🗑 Жою
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if article.image %}
+            <img src="{{ article.image.url }}" alt="{{ article.title }}" class="article-hero-img">
+        {% endif %}
+
+        <div class="article-body">
+            {{ article.content|linebreaks }}
+        </div>
+
+        <div class="like-section">
+            {% if user.is_authenticated %}
+                <a href="{% url 'blog:article_like' pk=article.pk %}" class="like-btn {% if is_liked %}liked{% endif %}">
+                    ❤️ {% if is_liked %}Ұнайды (Лайк қойылды){% else %}Лайк басу{% endif %} ({{ article.total_likes }})
+                </a>
+            {% else %}
+                <span class="like-btn" style="cursor: default;">
+                    ❤️ Лайктар саны: {{ article.total_likes }}
+                </span>
+                <span style="font-size: 0.85rem; color: #94a3b8;">(Лайк басу үшін жүйеге кіріңіз)</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Comments Section -->
+    <div class="comments-section">
+        <h3 class="comments-header">
+            💬 Пікірлер ({{ comments.count }})
+        </h3>
+
+        {% if comments %}
+            {% for comment in comments %}
+                <div class="comment-card">
+                    <div class="comment-meta">
+                        <span class="comment-author">👤 {{ comment.author.username }}</span>
+                        <span>🕒 {{ comment.created_at|date:"d.m.Y H:i" }}</span>
+                    </div>
+                    <div class="comment-text">
+                        {{ comment.text }}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p style="color: #94a3b8; font-style: italic; background: rgba(15, 23, 42, 0.4); padding: 1rem; border-radius: 8px;">
+                Әлі ешқандай пікір қалдырылмаған. Алғашқы болып пікір жазыңыз!
+            </p>
+        {% endif %}
+
+        <!-- Comment Form -->
+        <div class="comment-form-card">
+            <h4 style="font-size: 1.1rem; color: #f8fafc; margin-bottom: 1rem;">Пікір қалдыру</h4>
+            {% if user.is_authenticated %}
+                <form method="POST" action="{% url 'blog:add_comment' pk=article.pk %}">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        {{ comment_form.text }}
+                    </div>
+                    <button type="submit" class="btn" style="margin-top: 0.75rem;">Пікірді жіберу</button>
+                </form>
+            {% else %}
+                <p style="color: #94a3b8; font-size: 0.95rem;">
+                    Пікір қалдыру үшін <a href="{% url 'blog:login' %}" style="color: #818cf8; text-decoration: underline;">жүйеге кіріңіз</a>.
+                </p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

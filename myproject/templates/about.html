@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h1 class="gradient-title">О нас</h1>
+    <p class="subtitle">
+        Это дополнительная страница нашего учебного веб-приложения, созданного для демонстрации возможностей шаблонизации Django.
+    </p>
+
+    <!-- Project Info Cards Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin: 2rem 0;">
+        <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--card-border); padding: 1.5rem; border-radius: 12px;">
+            <h3 style="color: var(--accent); margin-bottom: 0.5rem;">Django 6.x</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.5;">
+                Проект работает на современной версии Django, обеспечивая высокий уровень безопасности и гибкости.
+            </p>
+        </div>
+        <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--card-border); padding: 1.5rem; border-radius: 12px;">
+            <h3 style="color: var(--accent); margin-bottom: 0.5rem;">Шаблоны DTL</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.5;">
+                Использование Django Template Language позволяет динамически подставлять переменные и управлять логикой отображения.
+            </p>
+        </div>
+        <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--card-border); padding: 1.5rem; border-radius: 12px;">
+            <h3 style="color: var(--accent); margin-bottom: 0.5rem;">Эстетичный UI</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.5;">
+                Современный дизайн с эффектом стеклянного размытия (glassmorphism), градиентами и шрифтом Inter.
+            </p>
+        </div>
+    </div>
+
+    <a href="{% url 'home' %}" class="btn" style="background: transparent; border: 1px solid var(--accent); box-shadow: none;">
+        &larr; На главную страницу
+    </a>
+</div>
+{% endblock %}

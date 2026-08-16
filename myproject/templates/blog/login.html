@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="max-width: 450px; margin: 0 auto; width: 100%;">
+    <div class="card">
+        <h1 class="gradient-title" style="font-size: 2rem; text-align: center; margin-bottom: 0.5rem;">Жүйеге кіру</h1>
+        <p class="subtitle" style="text-align: center; margin-bottom: 1.5rem; font-size: 0.95rem;">
+            Чатты пайдалану үшін өз логиніңізбен жүйеге кіріңіз
+        </p>
+
+        <form method="post" action="{% url 'blog:login' %}">
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <div style="color: #f87171; font-size: 0.8rem; margin-top: 0.2rem;">
+                            {{ field.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="btn" style="width: 100%; margin-top: 1rem;">
+                Кіру
+            </button>
+        </form>
+
+        <div style="margin-top: 1.5rem; text-align: center; color: var(--text-muted); font-size: 0.9rem;">
+            Аккаунтыңыз жоқ па? <a href="{% url 'blog:register' %}" style="color: var(--accent); text-decoration: none; font-weight: 600;">Тіркелу</a>
+        </div>
+    </div>
+
+    <!-- Session Metrics Badge -->
+    <div style="margin-top: 1.5rem; background: rgba(15, 23, 42, 0.4); border: 1px dashed var(--card-border); border-radius: 12px; padding: 1rem; font-size: 0.85rem; color: var(--text-muted);">
+        <strong style="color: var(--text-main);">⚡ Сессия бақылауы:</strong><br>
+        • ID Сессии: <code>{{ session_info.session_key }}</code><br>
+        • Соңғы белсенділік: {{ session_info.last_activity|default:"Жоқ" }}
+    </div>
+</div>
+{% endblock %}

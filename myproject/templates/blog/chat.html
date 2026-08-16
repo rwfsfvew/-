@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-2">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h1 class="h2 fw-bold text-light mb-1">Онлайн Чат</h1>
+            <p class="text-secondary small mb-0">Отправляйте, редактируйте, удаляйте и восстанавливайте сообщения из архива</p>
+        </div>
+        
+        <!-- Date Filtering Form -->
+        <form method="get" action="{% url 'blog:chat' %}" class="d-flex align-items-center gap-2 bg-dark p-2 rounded-3 border border-secondary border-opacity-25 shadow-sm">
+            {% if show_archive %}
+                <input type="hidden" name="archive" value="1">
+            {% endif %}
+            <label class="text-secondary small text-nowrap me-1">📅 Фильтр по дате:</label>
+            <input type="date" name="date" value="{{ selected_date }}" class="form-control form-control-sm bg-dark text-white border-secondary border-opacity-50" style="width: 160px;">
+            <button type="submit" class="btn btn-sm btn-primary px-3 fw-semibold">
+                Найти
+            </button>
+            {% if selected_date %}
+                <a href="{% url 'blog:chat' %}{% if show_archive %}?archive=1{% endif %}" class="btn btn-sm btn-outline-secondary px-2" title="Сбросить фильтр">
+                    ✖
+                </a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Active vs Archive Navigation Tabs -->
+    <ul class="nav nav-tabs border-secondary border-opacity-25 mb-4">
+        <li class="nav-item">
+            <a class="nav-link fw-semibold px-4 py-2 {% if not show_archive %}active bg-dark text-primary border-secondary border-opacity-25 border-bottom-0{% else %}text-secondary{% endif %}" href="{% url 'blog:chat' %}{% if selected_date %}?date={{ selected_date }}{% endif %}">
+                💬 Активные сообщения <span class="badge bg-primary ms-1">{{ active_count }}</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link fw-semibold px-4 py-2 {% if show_archive %}active bg-dark text-warning border-secondary border-opacity-25 border-bottom-0{% else %}text-secondary{% endif %}" href="{% url 'blog:chat' %}?archive=1{% if selected_date %}&date={{ selected_date }}{% endif %}">
+                📦 Архив удаленных <span class="badge bg-warning text-dark ms-1">{{ archived_count }}</span>
+            </a>
+        </li>
+    </ul>
+
+    <div class="row g-4">
+        <!-- Main Chat Panel -->
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0 bg-dark text-white rounded-4 overflow-hidden">
+                <div class="card-header bg-dark border-bottom border-secondary border-opacity-25 p-3 d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="spinner-grow spinner-grow-sm {% if show_archive %}text-warning{% else %}text-success{% endif %}" role="status"></span>
+                        <strong class="fs-6 text-light">
+                            {% if show_archive %}
+                                Архив удаленных сообщений
+                            {% else %}
+                                Общий чат
+                            {% endif %}
+                        </strong>
+                        {% if selected_date %}
+                            <span class="badge bg-info text-dark ms-2">Отфильтровано по дате: {{ selected_date }}</span>
+                        {% endif %}
+                    </div>
+                    <span class="badge bg-secondary">Сессия: {{ session_info.username }}</span>
+                </div>
+
+                <div class="card-body p-3 chat-messages-container" id="chatMessages" style="height: 480px; overflow-y: auto; background: rgba(15, 23, 42, 0.4);">
+                    <div class="list-group list-group-flush gap-3">
+                        {% for msg in chat_messages %}
+                            <div class="list-group-item bg-dark text-light border border-secondary border-opacity-25 rounded-3 p-3 shadow-sm {% if msg.author_name == session_info.username %}ms-auto border-primary border-opacity-50{% endif %}" style="max-width: 90%;">
+                                <div class="d-flex justify-content-between align-items-center mb-2 gap-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <strong class="text-info small">👤 {{ msg.author_name }}</strong>
+                                        {% if msg.is_edited %}
+                                            <span class="badge bg-secondary opacity-75" style="font-size: 0.65rem;">отредактировано</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="text-secondary small" style="font-size: 0.75rem;">🕒 {{ msg.timestamp|date:"H:i:s, d.m.Y" }}</span>
+                                        
+                                        <!-- Actions: Edit, Delete, Restore -->
+                                        {% if not msg.is_deleted %}
+                                            <button type="button" class="btn btn-link text-info p-0 text-decoration-none small ms-2" onclick="toggleEdit('{{ msg.id }}')" title="Отредактировать сообщение">
+                                                ✏️ <span class="d-none d-sm-inline">Редактировать</span>
+                                            </button>
+                                            <a href="{% url 'blog:delete_message' msg.id %}" class="btn btn-link text-danger p-0 text-decoration-none small ms-1" onclick="return confirm('Удалить сообщение в архив?');" title="Удалить сообщение в архив">
+                                                🗑️ <span class="d-none d-sm-inline">Удалить</span>
+                                            </a>
+                                        {% else %}
+                                            <a href="{% url 'blog:restore_message' msg.id %}" class="btn btn-sm btn-outline-success py-0 px-2 small ms-2" title="Восстановить сообщение">
+                                                🔄 Восстановить
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <!-- Display mode -->
+                                <div id="msg-text-{{ msg.id }}" class="text-light fs-6 text-break">
+                                    {{ msg.message }}
+                                </div>
+
+                                <!-- Edit mode form -->
+                                {% if not msg.is_deleted %}
+                                    <form id="edit-form-{{ msg.id }}" method="post" action="{% url 'blog:edit_message' msg.id %}" class="mt-2 d-none">
+                                        {% csrf_token %}
+                                        <div class="input-group input-group-sm">
+                                            <input type="text" name="message" value="{{ msg.message }}" class="form-control bg-dark text-white border-primary" required>
+                                            <button type="submit" class="btn btn-success btn-sm">Сохранить</button>
+                                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="toggleEdit('{{ msg.id }}')">Отмена</button>
+                                        </div>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        {% empty %}
+                            <div class="alert alert-secondary text-center my-auto py-5 border-0 bg-secondary bg-opacity-10 text-light rounded-4">
+                                <div class="fs-4 mb-2">💬</div>
+                                <div class="fw-medium fs-5">Сообщений пока нет</div>
+                                {% if selected_date %}
+                                    <div class="small text-secondary mt-1">На выбранную дату ({{ selected_date }}) сообщений не найдено.</div>
+                                {% else %}
+                                    <div class="small text-secondary mt-1">Будьте первым, кто отправит сообщение!</div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                {% if not show_archive %}
+                    <div class="card-footer bg-dark border-top border-secondary border-opacity-25 p-3">
+                        <form method="post" action="{% url 'blog:chat' %}" class="d-flex gap-2">
+                            {% csrf_token %}
+                            {{ form.message }}
+                            <button type="submit" class="btn btn-primary px-4 fw-bold text-nowrap rounded-3 shadow">
+                                Отправить 🚀
+                            </button>
+                        </form>
+                    </div>
+                {% else %}
+                    <div class="card-footer bg-dark border-top border-secondary border-opacity-25 p-3 text-center text-secondary small">
+                        Вы просматриваете архив удаленных сообщений. Нажмите <strong>«Восстановить»</strong>, чтобы вернуть сообщение в основной чат.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Session Activity Side Panel -->
+        <div class="col-lg-4">
+            <div class="card shadow-lg border-0 bg-dark text-white rounded-4 p-3">
+                <div class="card-body">
+                    <h5 class="card-title fw-bold text-light mb-3 d-flex align-items-center gap-2">
+                        📊 Мониторинг сессии
+                    </h5>
+
+                    <div class="p-3 bg-body-tertiary bg-dark text-white border border-secondary border-opacity-25 rounded-3 mb-3">
+                        <div class="text-uppercase text-secondary small fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.5px;">Пользователь</div>
+                        <div class="fs-6 fw-bold text-info mt-1 d-flex align-items-center justify-content-between">
+                            <span>{{ session_info.username }}</span>
+                            {% if session_info.is_authenticated %}
+                                <span class="badge bg-success">Авторизован</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">Гость</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-dark border border-secondary border-opacity-25 rounded-3 mb-3">
+                        <div class="text-uppercase text-secondary small fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.5px;">ID Сессии</div>
+                        <div class="font-monospace text-light small text-break mt-1">
+                            {{ session_info.session_key|default:"Новая сессия" }}
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-dark border border-secondary border-opacity-25 rounded-3 mb-3">
+                        <div class="text-uppercase text-secondary small fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.5px;">Отправлено сообщений</div>
+                        <div class="fs-3 fw-bold text-primary mt-1">
+                            {{ session_info.messages_sent_count }}
+                        </div>
+                    </div>
+
+                    <div class="small text-secondary lh-base py-2">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Сессия началась:</span>
+                            <strong class="text-light">{{ session_info.session_start_time|default:"-" }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Последняя активность:</span>
+                            <strong class="text-light">{{ session_info.last_activity|default:"-" }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Последнее сообщение:</span>
+                            <strong class="text-light">{{ session_info.last_message_sent_at }}</strong>
+                        </div>
+                    </div>
+
+                    {% if not session_info.is_authenticated %}
+                        <div class="mt-3 pt-3 border-top border-secondary border-opacity-25">
+                            <a href="{% url 'blog:register' %}" class="btn btn-outline-primary w-100 btn-sm fw-semibold rounded-3">
+                                Зарегистрироваться в чате
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleEdit(msgId) {
+        const form = document.getElementById('edit-form-' + msgId);
+        const textDiv = document.getElementById('msg-text-' + msgId);
+        if (form && textDiv) {
+            if (form.classList.contains('d-none')) {
+                form.classList.remove('d-none');
+                textDiv.classList.add('d-none');
+            } else {
+                form.classList.add('d-none');
+                textDiv.classList.remove('d-none');
+            }
+        }
+    }
+
+    // Auto-scroll chat to bottom
+    const chatContainer = document.getElementById('chatMessages');
+    if (chatContainer) {
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .blog-header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+    }
+
+    .filter-panel {
+        background: rgba(30, 41, 59, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        padding: 1.5rem 2rem;
+        backdrop-filter: blur(12px);
+        margin-bottom: 2.5rem;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .filter-form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .search-group {
+        display: flex;
+        flex: 1 1 300px;
+        position: relative;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: rgba(15, 23, 42, 0.6);
+        color: #f8fafc;
+        font-family: inherit;
+        font-size: 0.95rem;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-input:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 12px rgba(99, 102, 241, 0.3);
+    }
+
+    .select-group {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .custom-select {
+        padding: 0.75rem 1rem;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: #1e293b;
+        color: #f8fafc;
+        font-family: inherit;
+        font-size: 0.95rem;
+        outline: none;
+        cursor: pointer;
+    }
+
+    .category-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .pill-btn {
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(15, 23, 42, 0.4);
+        color: #94a3b8;
+        font-size: 0.85rem;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .pill-btn:hover, .pill-btn.active {
+        background: rgba(99, 102, 241, 0.25);
+        border-color: #6366f1;
+        color: #f8fafc;
+    }
+
+    .articles-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 1.75rem;
+    }
+
+    .article-card {
+        background: rgba(30, 41, 59, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .article-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(99, 102, 241, 0.4);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .article-img-wrapper {
+        height: 180px;
+        width: 100%;
+        background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .article-img-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .article-card-body {
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+
+    .article-badge {
+        align-self: flex-start;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        background: rgba(99, 102, 241, 0.2);
+        color: #a5b4fc;
+        margin-bottom: 0.75rem;
+    }
+
+    .article-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+        line-height: 1.4;
+    }
+
+    .article-title a {
+        color: #f8fafc;
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+
+    .article-title a:hover {
+        color: #818cf8;
+    }
+
+    .article-excerpt {
+        color: #94a3b8;
+        font-size: 0.9rem;
+        line-height: 1.5;
+        margin-bottom: 1.25rem;
+        flex: 1;
+    }
+
+    .article-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        color: #64748b;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        padding-top: 0.75rem;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 3rem;
+    }
+
+    .page-btn {
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        background: rgba(30, 41, 59, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: #f8fafc;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .page-btn:hover, .page-btn.active {
+        background: #6366f1;
+        border-color: #6366f1;
+    }
+</style>
+
+<div class="blog-header">
+    <h1 class="gradient-title">Мақалалар каталогы (Блог)</h1>
+    <p class="subtitle">Соңғы жаңалықтар, техникалық мақалалар және пайдалы нұсқаулықтар</p>
+    
+    {% if user.is_authenticated %}
+        <a href="{% url 'blog:article_create' %}" class="btn" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);">
+            ✨ Жаңа мақала қосу
+        </a>
+    {% else %}
+        <p style="font-size: 0.9rem; color: #94a3b8;">
+            Мақала жазу үшін <a href="{% url 'blog:login' %}" style="color: #818cf8; text-decoration: underline;">жүйеге кіріңіз</a> немесе <a href="{% url 'blog:register' %}" style="color: #818cf8; text-decoration: underline;">тіркеліңіз</a>.
+        </p>
+    {% endif %}
+</div>
+
+<div class="filter-panel">
+    <form method="GET" action="{% url 'blog:article_list' %}" class="filter-form">
+        {% if current_category %}
+            <input type="hidden" name="category" value="{{ current_category }}">
+        {% endif %}
+        
+        <div class="search-group">
+            <input type="text" name="search" class="search-input" placeholder="Мақала, мазмұн не автор атымен іздеу..." value="{{ search_query }}">
+        </div>
+
+        <div class="select-group">
+            <span class="filter-label">Сұрыптау:</span>
+            <select name="sort" class="custom-select" onchange="this.form.submit()">
+                <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Жаңалары алдында</option>
+                <option value="oldest" {% if current_sort == 'oldest' %}selected{% endif %}>Ескілері алдында</option>
+                <option value="title" {% if current_sort == 'title' %}selected{% endif %}>Әліпби бойынша</option>
+            </select>
+            <button type="submit" class="btn" style="padding: 0.65rem 1.2rem; font-size: 0.9rem;">Іздеу</button>
+        </div>
+    </form>
+
+    {% if categories %}
+    <div class="category-pills">
+        <a href="{% url 'blog:article_list' %}?sort={{ current_sort }}&search={{ search_query }}" class="pill-btn {% if not current_category or current_category == 'all' %}active{% endif %}">
+            Барлығы
+        </a>
+        {% for cat in categories %}
+            <a href="{% url 'blog:article_list' %}?category={{ cat.slug }}&sort={{ current_sort }}&search={{ search_query }}" class="pill-btn {% if current_category == cat.slug %}active{% endif %}">
+                {{ cat.name }}
+            </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+{% if page_obj %}
+    <div class="articles-grid">
+        {% for article in page_obj %}
+            <article class="article-card">
+                <div class="article-img-wrapper">
+                    {% if article.image %}
+                        <img src="{{ article.image.url }}" alt="{{ article.title }}">
+                    {% else %}
+                        <div style="text-align: center; color: #a5b4fc; font-weight: 600; font-size: 1.1rem; padding: 1rem;">
+                            📝 {{ article.title|truncatechars:40 }}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="article-card-body">
+                    <span class="article-badge">
+                        {% if article.category %}{{ article.category.name }}{% else %}Жалпы{% endif %}
+                    </span>
+                    <h2 class="article-title">
+                        <a href="{% url 'blog:article_detail' pk=article.pk %}">{{ article.title }}</a>
+                    </h2>
+                    <p class="article-excerpt">
+                        {{ article.content|striptags|truncatewords:20 }}
+                    </p>
+                    <div class="article-meta">
+                        <span>👤 {{ article.author.username }}</span>
+                        <span>📅 {{ article.created_at|date:"d.m.Y" }}</span>
+                        <span>❤️ {{ article.likes.count }}</span>
+                        <span>💬 {{ article.comments.count }}</span>
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}&category={{ current_category }}&search={{ search_query }}&sort={{ current_sort }}" class="page-btn">« Алдыңғы</a>
+            {% endif %}
+            
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <span class="page-btn active">{{ num }}</span>
+                {% else %}
+                    <a href="?page={{ num }}&category={{ current_category }}&search={{ search_query }}&sort={{ current_sort }}" class="page-btn">{{ num }}</a>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&category={{ current_category }}&search={{ search_query }}&sort={{ current_sort }}" class="page-btn">Келесі »</a>
+            {% endif %}
+        </div>
+    {% endif %}
+
+{% else %}
+    <div style="text-align: center; padding: 4rem 2rem; background: rgba(30, 41, 59, 0.4); border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.08);">
+        <h3 style="color: #94a3b8; font-size: 1.25rem; margin-bottom: 1rem;">Мақалалар табылмады</h3>
+        <p style="color: #64748b;">Іздеу параметрлерін өзгертіп көріңіз немесе алғашқы мақаланы өзіңіз жариялаңыз!</p>
+        {% if user.is_authenticated %}
+            <a href="{% url 'blog:article_create' %}" class="btn" style="margin-top: 1.5rem;">Жаңа мақала қосу</a>
+        {% endif %}
+    </div>
+{% endif %}
+
+{% endblock %}

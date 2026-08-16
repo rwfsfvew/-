@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .form-container {
+        max-width: 700px;
+        margin: 0 auto;
+    }
+
+    .form-card {
+        background: rgba(30, 41, 59, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        padding: 2.5rem;
+        backdrop-filter: blur(12px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .form-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: #f8fafc;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        padding-bottom: 1rem;
+    }
+
+    .form-field-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-field-group label {
+        display: block;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #cbd5e1;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control, .form-select {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background: rgba(15, 23, 42, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 10px;
+        color: #f8fafc;
+        font-family: inherit;
+        font-size: 0.95rem;
+        outline: none;
+        transition: border-color 0.2s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 12px rgba(99, 102, 241, 0.3);
+    }
+
+    .form-select option {
+        background: #1e293b;
+        color: #f8fafc;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        color: #cbd5e1;
+        text-decoration: none;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+</style>
+
+<div class="form-container">
+    <div class="form-card">
+        <h2 class="form-title">{{ title|default:"Мақала пішіні" }}</h2>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="form-field-group">
+                <label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+                {{ form.title }}
+                {% if form.title.errors %}
+                    <div style="color: #fca5a5; font-size: 0.85rem; margin-top: 0.3rem;">{{ form.title.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-field-group">
+                <label for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
+                {{ form.category }}
+                {% if form.category.errors %}
+                    <div style="color: #fca5a5; font-size: 0.85rem; margin-top: 0.3rem;">{{ form.category.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-field-group">
+                <label for="{{ form.image.id_for_label }}">{{ form.image.label }}</label>
+                {{ form.image }}
+                {% if form.image.errors %}
+                    <div style="color: #fca5a5; font-size: 0.85rem; margin-top: 0.3rem;">{{ form.image.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-field-group">
+                <label for="{{ form.content.id_for_label }}">{{ form.content.label }}</label>
+                {{ form.content }}
+                {% if form.content.errors %}
+                    <div style="color: #fca5a5; font-size: 0.85rem; margin-top: 0.3rem;">{{ form.content.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn" style="flex: 1;">{{ button_text|default:"Сақтау" }}</button>
+                <a href="{% if article %}{% url 'blog:article_detail' pk=article.pk %}{% else %}{% url 'blog:article_list' %}{% endif %}" class="btn btn-secondary">Бас тарту</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

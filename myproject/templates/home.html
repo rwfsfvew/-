@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(168, 85, 247, 0.2)); border: 1px solid rgba(99, 102, 241, 0.4); border-radius: 12px; padding: 2rem; margin-bottom: 2rem; text-align: center;">
+        <h1 class="gradient-title" style="font-size: 2.2rem; margin-bottom: 0.75rem;">Django Блог жобасы (Project 4)</h1>
+        <p class="subtitle" style="margin: 0 auto 1.5rem auto; font-size: 1.05rem;">
+            Мақалалар жазу, өңдеу, өшіру, пікірлер қалдыру, лайк басу және тіркелу жүйесі толық іске қосылған.
+        </p>
+        <a href="{% url 'blog:article_list' %}" class="btn" style="padding: 0.9rem 2.2rem; font-size: 1.1rem; background: linear-gradient(135deg, #6366f1, #8b5cf6);">
+            🚀 Блог мақалаларын қарау &rarr;
+        </a>
+    </div>
+
+    <h2 style="font-size: 1.5rem; margin-bottom: 1rem; color: #f8fafc;">Басты бет (DjangoApp)</h2>
+    <p class="subtitle" style="margin-bottom: 1.5rem;">
+        Бұл веб-қосымша Django фреймворгі негізінде жасалған.
+    </p>
+
+    <div style="margin-top: 1rem; border-top: 1px solid var(--card-border); padding-top: 1.5rem;">
+        <h3 style="margin-bottom: 0.75rem; color: #a5b4fc;">Реализованные маршруты URL в задании:</h3>
+        <ul style="list-style: none; margin-bottom: 2rem; display: flex; flex-direction: column; gap: 0.75rem;">
+            <li style="display: flex; align-items: center; gap: 0.75rem; color: var(--text-muted);">
+                <span style="color: #34d399; font-size: 1.25rem;">✔</span> <strong>Динамический ID:</strong> <code>path('product/&lt;int:id&gt;/', ...)</code>
+            </li>
+            <li style="display: flex; align-items: center; gap: 0.75rem; color: var(--text-muted);">
+                <span style="color: #34d399; font-size: 1.25rem;">✔</span> <strong>re_path (Буквы и цифры):</strong> <code>re_path(r'^item/(?P&lt;token&gt;[A-Za-z0-9]+)/$', ...)</code>
+            </li>
+            <li style="display: flex; align-items: center; gap: 0.75rem; color: var(--text-muted);">
+                <span style="color: #34d399; font-size: 1.25rem;">✔</span> <strong>Статические + Динамические части:</strong> <code>path('catalog/category/&lt;str:category_name&gt;/', ...)</code>
+            </li>
+        </ul>
+
+        <h4 style="margin-bottom: 1rem; color: #f8fafc;">Проверить маршруты в действии:</h4>
+        <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+            <a href="{% url 'blog:article_list' %}" class="btn" style="background: rgba(99, 102, 241, 0.3); border: 1px solid var(--accent);">
+                📝 Блог мақалалары &rarr;
+            </a>
+            <a href="{% url 'product_detail' id=42 %}" class="btn" style="background: rgba(99, 102, 241, 0.2); border: 1px solid var(--accent); box-shadow: none;">
+                Продукт ID 42 &rarr;
+            </a>
+            <a href="{% url 'alphanumeric_detail' token='TOKEN2026' %}" class="btn" style="background: rgba(192, 132, 252, 0.2); border: 1px solid #c084fc; box-shadow: none;">
+                re_path Токен TOKEN2026 &rarr;
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

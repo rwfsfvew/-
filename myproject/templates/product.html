@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h1 class="gradient-title">Страница продукта</h1>
+    <p class="subtitle">
+        Динамический маршрут с параметром <code>id</code>: <strong>path('product/&lt;int:id&gt;/', ...)</strong>
+    </p>
+
+    <div style="background: rgba(99, 102, 241, 0.1); border: 1px solid var(--accent); padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem;">
+        <h2 style="color: #818cf8; margin-bottom: 0.5rem;">ID Продукта: {{ id }}</h2>
+        <p style="color: var(--text-muted);">Параметр успешно получен из URL и передан в представление (View)!</p>
+    </div>
+
+    <a href="{% url 'home' %}" class="btn" style="background: transparent; border: 1px solid var(--accent); box-shadow: none;">
+        &larr; На главную
+    </a>
+</div>
+{% endblock %}

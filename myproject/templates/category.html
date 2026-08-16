@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h1 class="gradient-title">Каталог товаров</h1>
+    <p class="subtitle">
+        Маршрут со статической части <code>catalog/category/</code> и динамической части <code>&lt;str:category_name&gt;</code>
+    </p>
+
+    <div style="background: rgba(52, 211, 153, 0.1); border: 1px solid #34d399; padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem;">
+        <h2 style="color: #34d399; margin-bottom: 0.5rem;">Категория: {{ category_name }}</h2>
+        <p style="color: var(--text-muted);">Статическая часть пути комбинирована с динамическим именем категории!</p>
+    </div>
+
+    <a href="{% url 'home' %}" class="btn" style="background: transparent; border: 1px solid var(--accent); box-shadow: none;">
+        &larr; На главную
+    </a>
+</div>
+{% endblock %}
